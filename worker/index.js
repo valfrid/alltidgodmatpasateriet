@@ -55,6 +55,40 @@ function toolText(value) {
   return { content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] };
 }
 
+// A commit is saved before Pages deploys it. Never conflate the two.
+async function getPublicationStatus(env, commit) {
+  if (typeof commit !== "string" || !/^[a-f0-9]{40}$/i.test(commit)) {
+    throw new Error("Expected a full GitHub commit SHA");
+  }
+  const base = { commit, published: false, workflow_url: "https://github.com/" + OWNER + "/" + REPO + "/actions/workflows/pages.yml" };
+  try {
+    const query = "/actions/workflows/pages.yml/runs?branch=" + BRANCH + "&event=push&head_sha=" + encodeURIComponent(commit) + "&per_page=20";
+    const response = await github(query, { method: "GET", signal: AbortSignal.timeout(5000) }, env.GITHUB_TOKEN);
+    if (!response.ok) return { ...base, status: "unverified", error: "GitHub Actions read failed: " + response.status };
+    const data = await response.json();
+    if (!Array.isArray(data.workflow_runs)) return { ...base, status: "unverified", error: "Unexpected workflow response" };
+    const run = data.workflow_runs.filter(r => r.head_sha?.toLowerCase() === commit.toLowerCase() && r.event === "push" && r.head_branch === BRANCH).sort((a,b) => b.id - a.id)[0];
+    if (!run) return { ...base, status: "pending", reason: "No matching workflow run yet" };
+    const published = run.status === "completed" && run.conclusion === "success";
+    return { ...base, published, status: published ? "published" : run.status === "completed" ? (run.conclusion || "unverified") : "pending",
+      workflow_status: run.status, conclusion: run.conclusion || null,
+      run_id: run.id, run_url: "https://github.com/" + OWNER + "/" + REPO + "/actions/runs/" + run.id };
+  } catch (error) {
+    return { ...base, status: "unverified", error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+async function savedRecipeResult(env, path, commit) {
+  // Do not fail a successful write if the separate deployment check fails.
+  const publication = commit && /^[a-f0-9]{40}$/i.test(commit)
+    ? await getPublicationStatus(env, commit)
+    : { status: "unverified", published: false, error: "GitHub did not return a commit SHA" };
+  return { ok: true, saved: true, path, commit, publication,
+    message: publication.published
+      ? "Change saved and Pages deployment succeeded."
+      : "Change saved; website publication is not confirmed. Check get_publication_status with this commit before reporting publication. Do not repeat the write." };
+}
+
 async function listRecipes(env) {
   const response = await github("/contents/" + RECIPE_DIR + "?ref=" + BRANCH, { method: "GET" }, env.GITHUB_TOKEN);
   const data = await response.json().catch(() => ({}));
@@ -92,7 +126,7 @@ async function createRecipe(env, requestedName, content) {
   }, env.GITHUB_TOKEN);
   const result = await created.json().catch(() => ({}));
   if (!created.ok) throw new Error("GitHub write failed: " + (result.message || created.status));
-  return { ok: true, path, commit: result.commit?.sha };
+  return savedRecipeResult(env, path, result.commit?.sha);
 }
 
 async function deleteRecipe(env, requestedName) {
@@ -108,7 +142,7 @@ async function deleteRecipe(env, requestedName) {
   }, env.GITHUB_TOKEN);
   const result = await deleted.json().catch(() => ({}));
   if (!deleted.ok) throw new Error("GitHub delete failed: " + (result.message || deleted.status));
-  return { ok: true, path: current.path, commit: result.commit?.sha };
+  return savedRecipeResult(env, current.path, result.commit?.sha);
 }
 
 async function getRecipeSkill(env) {
@@ -133,13 +167,13 @@ async function updateRecipe(env, requestedName, content) {
   }, env.GITHUB_TOKEN);
   const result = await updated.json().catch(() => ({}));
   if (!updated.ok) throw new Error("GitHub update failed: " + (result.message || updated.status));
-  return { ok: true, path: current.path, commit: result.commit?.sha };
+  return savedRecipeResult(env, current.path, result.commit?.sha);
 }
 
 function createServer(env) {
   const server = new McpServer(
-    { name: "Alltid God Mat pa Sateriet", version: "1.4.0" },
-    { instructions: "Use the recipe skill for recipe ingestion and editing guidance. Read it with get_recipe_skill when creating or substantially editing a recipe. Before destructive actions, identify the exact recipe first." }
+    { name: "Alltid God Mat pa Sateriet", version: "1.5.0" },
+    { instructions: "Use the recipe skill for recipe ingestion and editing guidance. Read it with get_recipe_skill when creating or substantially editing a recipe. Before destructive actions, identify the exact recipe first. After every recipe write or deletion, check publication.published. If not true, call get_publication_status with the returned commit. Only report website publication after a completed successful Publish cookbook workflow. Pending, failed or unreadable status is not publication. Never repeat a successful write merely to retry deployment." }
   );
 
   server.registerTool("info", {
@@ -150,11 +184,12 @@ function createServer(env) {
     website: "https://mat.valfrid.win",
     description: "Familjens receptsamling på Säteriet.",
     how_it_works: [
-      "Du kan lista och läsa publicerade recept.",
+      "Du kan lista och läsa sparade recept i GitHub; listan bekräftar inte webbpublicering.",
       "Du kan arbeta fram ett nytt recept i chatten och publicera det när du uttryckligen ber om det.",
       "Du kan uppdatera ett befintligt recept.",
       "Du kan radera ett recept när du uttryckligen ber om det; radering är en destruktiv åtgärd.",
-      "Vid skapande eller större redigering finns get_recipe_skill med de aktuella instruktionerna för hur recepten ska hanteras."
+      "Vid skapande eller större redigering finns get_recipe_skill med de aktuella instruktionerna för hur recepten ska hanteras.",
+      "Efter varje ändring måste publiceringen bekräftas via get_publication_status för ändringens commit. Bara grön Pages-körning innebär publicerat."
     ],
     examples: [
       "Vilka recept finns?",
@@ -167,22 +202,27 @@ function createServer(env) {
   }));
 
   server.registerTool("list_recipes", {
-    description: "List all published recipes in Alltid God Mat pa Sateriet.",
+    description: "List saved recipe files in GitHub; does not verify website publication.",
     inputSchema: {},
   }, async () => toolText(await listRecipes(env)));
 
   server.registerTool("get_recipe", {
-    description: "Read one published recipe as Markdown.",
+    description: "Read one saved recipe as Markdown from GitHub.",
     inputSchema: { filename: z.string().describe("Recipe filename or slug, with or without .md") },
   }, async ({ filename }) => toolText(await getRecipe(env, filename)));
 
   server.registerTool("create_recipe", {
-    description: "Publish a new recipe Markdown file. Fails if the recipe already exists.",
+    description: "Save a new recipe Markdown file and check deployment status. Fails if the recipe already exists. Follow up with get_publication_status if publication.published is not true.",
     inputSchema: {
       filename: z.string().describe("Lowercase recipe slug, for example kanelbullar.md"),
       content: z.string().describe("Complete recipe in Markdown"),
     },
   }, async ({ filename, content }) => toolText(await createRecipe(env, filename, content)));
+
+  server.registerTool("get_publication_status", {
+    description: "Check Publish cookbook GitHub Pages deployment for the exact commit returned by a recipe write. Only published=true confirms a completed successful deployment. This is read-only; repeat for pending status, never repeat the write.",
+    inputSchema: { commit: z.string().regex(/^[a-f0-9]{40}$/i).describe("Full GitHub commit SHA returned by create_recipe, update_recipe or delete_recipe") },
+  }, async ({ commit }) => toolText(await getPublicationStatus(env, commit)));
 
   server.registerTool("get_recipe_skill", {
     description: "Read the current recipe-ingestion skill instructions maintained with the recipe repository.",
@@ -190,14 +230,14 @@ function createServer(env) {
   }, async () => toolText(await getRecipeSkill(env)));
 
   server.registerTool("delete_recipe", {
-    description: "Delete an existing recipe Markdown file. This is destructive; identify the exact recipe before calling it.",
+    description: "Delete an existing recipe Markdown file. This is destructive; identify the exact recipe before calling it. Check publication status after deletion.",
     inputSchema: {
       filename: z.string().describe("Existing recipe filename or slug"),
     },
   }, async ({ filename }) => toolText(await deleteRecipe(env, filename)));
 
   server.registerTool("update_recipe", {
-    description: "Replace the Markdown content of an existing recipe while keeping the same filename.",
+    description: "Replace the Markdown content of an existing recipe while keeping the same filename, and check deployment status.",
     inputSchema: {
       filename: z.string().describe("Existing recipe filename or slug"),
       content: z.string().describe("Complete replacement recipe in Markdown"),
