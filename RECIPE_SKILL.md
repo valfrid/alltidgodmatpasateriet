@@ -75,3 +75,14 @@ Assistenten får inte utan uttrycklig begäran:
 Markdown-filen i `recipes/` är receptets källversion. Webbplatsen ska ses som en presentation av dessa data, inte som en separat receptdatabas.
 
 När webbplatsens generator stödjer automatisk publicering ska nya recept därför kunna publiceras utan att samma recept behöver skrivas in en andra gång i HTML.
+
+
+### Obligatorisk verifiering av publicering
+
+Gäller varje skapande, uppdatering och radering, oavsett vilken AI eller MCP-klient som används.
+
+1. Spara ändringen och behåll det returnerade commit-SHA:t. Ett lyckat GitHub-skrivresultat (även `ok: true`) betyder bara att ändringen är sparad, inte att den finns på webbplatsen.
+2. Kontrollera publiceringsstatus för exakt detta commit-SHA med MCP-verktyget `get_publication_status` (parameter `commit`). Om skrivverktyget redan returnerar `publication.published: true` är kontrollen utförd. Annars följ upp status innan slutlig bekräftelse. Om verktyget inte finns i en äldre MCP-version, kontrollera GitHub Actions direkt: https://github.com/valfrid/alltidgodmatpasateriet/actions/workflows/pages.yml .
+3. Endast när workflow **Publish cookbook** har `status: completed` och `conclusion: success` för ändringens commit får du bekräfta att ändringen är publicerad på webbplatsen https://mat.valfrid.win . Kontrollera gärna också den faktiska receptsidan när åtkomst finns.
+4. Vid väntande, utebliven, avbruten eller misslyckad körning: säg uttryckligen att ändringen är sparad men publiceringen ännu inte verifierad. Vid fel, ange orsak om den är tillgänglig samt länk till körningen. Vid tillfälligt deployfel får en misslyckad körning startas om om behörighet finns; kontrollera resultatet på nytt. Skapa inte om receptet bara för att publiceringen misslyckats.
+5. Om GitHub Actions inte går att läsa eller kontrollen inte hinner slutföras, redovisa det som overifierat. Påstå aldrig att publiceringen är klar utan en grön körning. Det gäller även om receptet syns i MCP:s fillista.
