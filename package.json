@@ -10,6 +10,8 @@
     "wrangler": "^4.0.0"
   },
   "scripts": {
-    "deploy": "wrangler deploy"
-  }
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "type": "module"
 }

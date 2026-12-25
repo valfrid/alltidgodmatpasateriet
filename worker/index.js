@@ -6,6 +6,7 @@ const OWNER = "valfrid";
 const REPO = "alltidgodmatpasateriet";
 const BRANCH = "main";
 const RECIPE_DIR = "recipes";
+const VERSION = "1.6.0";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
@@ -39,9 +40,20 @@ async function github(path, init, token) {
   });
 }
 
-function decodeBase64Utf8(value) {
-  const bytes = Uint8Array.from(atob(value.replace(/\n/g, "")), c => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+function decodeGitHubFile(data, path) {
+  if (!data || data.type !== "file" || data.encoding !== "base64" ||
+      typeof data.content !== "string" || !data.content.trim() ||
+      typeof data.sha !== "string" || !/^[a-f0-9]{40}$/i.test(data.sha)) {
+    throw new Error("GitHub returned missing or unsupported file content: " + path);
+  }
+  try {
+    const bytes = Uint8Array.from(atob(data.content.replace(/\s/g, "")), c => c.charCodeAt(0));
+    const markdown = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    if (!markdown.trim()) throw new Error("Empty Markdown");
+    return markdown;
+  } catch {
+    throw new Error("GitHub returned invalid Base64/UTF-8 Markdown: " + path);
+  }
 }
 
 function encodeBase64Utf8(value) {
@@ -51,9 +63,43 @@ function encodeBase64Utf8(value) {
   return btoa(binary);
 }
 
-function toolText(value) {
-  return { content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] };
+// Every successful tool has a declared object-shaped output and an equivalent
+// text fallback for older MCP clients. Keep the existing text shapes stable.
+function toolResult(structuredContent, textValue = structuredContent) {
+  return {
+    content: [{ type: "text", text: typeof textValue === "string" ? textValue : JSON.stringify(textValue, null, 2) }],
+    structuredContent,
+  };
 }
+
+function registerTool(server, name, config, handler) {
+  server.registerTool(name, config, async args => {
+    try {
+      return await handler(args);
+    } catch (error) {
+      // Errors must remain readable even for clients that ignore structured results.
+      return { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : String(error) }] };
+    }
+  });
+}
+
+const publicationSchema = z.object({
+  commit: z.string().optional(),
+  published: z.boolean(),
+  workflow_url: z.string().optional(),
+  status: z.string(),
+  workflow_status: z.string().optional(),
+  conclusion: z.string().nullable().optional(),
+  run_id: z.number().optional(),
+  run_url: z.string().optional(),
+  reason: z.string().optional(),
+  error: z.string().optional(),
+});
+
+const savedSchema = z.object({
+  ok: z.boolean(), saved: z.boolean(), path: z.string(), commit: z.string().nullable(),
+  publication: publicationSchema, message: z.string(),
+});
 
 // A commit is saved before Pages deploys it. Never conflate the two.
 async function getPublicationStatus(env, commit) {
@@ -83,7 +129,7 @@ async function savedRecipeResult(env, path, commit) {
   const publication = commit && /^[a-f0-9]{40}$/i.test(commit)
     ? await getPublicationStatus(env, commit)
     : { status: "unverified", published: false, error: "GitHub did not return a commit SHA" };
-  return { ok: true, saved: true, path, commit, publication,
+  return { ok: true, saved: true, path, commit: commit ?? null, publication,
     message: publication.published
       ? "Change saved and Pages deployment succeeded."
       : "Change saved; website publication is not confirmed. Check get_publication_status with this commit before reporting publication. Do not repeat the write." };
@@ -93,7 +139,8 @@ async function listRecipes(env) {
   const response = await github("/contents/" + RECIPE_DIR + "?ref=" + BRANCH, { method: "GET" }, env.GITHUB_TOKEN);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error("GitHub list failed: " + response.status);
-  return data.filter(item => item.type === "file" && item.name.endsWith(".md")).map(item => item.name);
+  if (!Array.isArray(data)) throw new Error("GitHub returned an invalid recipe listing");
+  return data.filter(item => item?.type === "file" && typeof item.name === "string" && item.name.endsWith(".md")).map(item => item.name);
 }
 
 async function getRecipe(env, requestedName) {
@@ -104,7 +151,7 @@ async function getRecipe(env, requestedName) {
   if (response.status === 404) throw new Error("Recipe not found: " + filename);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error("GitHub read failed: " + response.status);
-  return { filename, path, content: decodeBase64Utf8(data.content || ""), sha: data.sha };
+  return { filename, path, content: decodeGitHubFile(data, path), sha: data.sha };
 }
 
 async function createRecipe(env, requestedName, content) {
@@ -149,7 +196,7 @@ async function getRecipeSkill(env) {
   const response = await github("/contents/RECIPE_SKILL.md?ref=" + BRANCH, { method: "GET" }, env.GITHUB_TOKEN);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error("GitHub skill read failed: " + response.status);
-  return decodeBase64Utf8(data.content || "");
+  return decodeGitHubFile(data, "RECIPE_SKILL.md");
 }
 
 async function updateRecipe(env, requestedName, content) {
@@ -172,14 +219,15 @@ async function updateRecipe(env, requestedName, content) {
 
 function createServer(env) {
   const server = new McpServer(
-    { name: "Alltid God Mat pa Sateriet", version: "1.5.0" },
+    { name: "Alltid God Mat pa Sateriet", version: VERSION },
     { instructions: "Use the recipe skill for recipe ingestion and editing guidance. Read it with get_recipe_skill when creating or substantially editing a recipe. Before destructive actions, identify the exact recipe first. After every recipe write or deletion, check publication.published. If not true, call get_publication_status with the returned commit. Only report website publication after a completed successful Publish cookbook workflow. Pending, failed or unreadable status is not publication. Never repeat a successful write merely to retry deployment." }
   );
 
-  server.registerTool("info", {
+  registerTool(server, "info", {
     description: "Explain what Alltid God Mat pa Sateriet is, how to use the recipe tools, and where to browse the published recipe website.",
     inputSchema: {},
-  }, async () => toolText({
+    outputSchema: z.object({ name: z.string(), website: z.string(), description: z.string(), how_it_works: z.array(z.string()), examples: z.array(z.string()) }),
+  }, async () => toolResult({
     name: "Alltid God Mat på Säteriet",
     website: "https://mat.valfrid.win",
     description: "Familjens receptsamling på Säteriet.",
@@ -201,48 +249,68 @@ function createServer(env) {
     ]
   }));
 
-  server.registerTool("list_recipes", {
+  registerTool(server, "list_recipes", {
     description: "List saved recipe files in GitHub; does not verify website publication.",
     inputSchema: {},
-  }, async () => toolText(await listRecipes(env)));
+    outputSchema: z.object({ recipes: z.array(z.string()) }),
+  }, async () => {
+    const recipes = await listRecipes(env);
+    return toolResult({ recipes }, recipes);
+  });
 
-  server.registerTool("get_recipe", {
-    description: "Read one saved recipe as Markdown from GitHub.",
+  registerTool(server, "get_recipe", {
+    description: "Read one saved recipe as complete original Markdown from GitHub. Return the markdown field verbatim when asked to show a recipe; never infer missing content. The legacy text result contains the same Markdown in content.",
     inputSchema: { filename: z.string().describe("Recipe filename or slug, with or without .md") },
-  }, async ({ filename }) => toolText(await getRecipe(env, filename)));
+    outputSchema: z.object({
+      filename: z.string(), path: z.string(),
+      markdown: z.string().min(1).describe("Complete original recipe Markdown, including front matter, ingredients, instructions and comments"),
+      sha: z.string(),
+    }),
+  }, async ({ filename }) => {
+    const recipe = await getRecipe(env, filename);
+    return toolResult({ filename: recipe.filename, path: recipe.path, markdown: recipe.content, sha: recipe.sha }, recipe);
+  });
 
-  server.registerTool("create_recipe", {
+  registerTool(server, "create_recipe", {
     description: "Save a new recipe Markdown file and check deployment status. Fails if the recipe already exists. Follow up with get_publication_status if publication.published is not true.",
     inputSchema: {
       filename: z.string().describe("Lowercase recipe slug, for example kanelbullar.md"),
       content: z.string().describe("Complete recipe in Markdown"),
     },
-  }, async ({ filename, content }) => toolText(await createRecipe(env, filename, content)));
+    outputSchema: savedSchema,
+  }, async ({ filename, content }) => toolResult(await createRecipe(env, filename, content)));
 
-  server.registerTool("get_publication_status", {
+  registerTool(server, "get_publication_status", {
     description: "Check Publish cookbook GitHub Pages deployment for the exact commit returned by a recipe write. Only published=true confirms a completed successful deployment. This is read-only; repeat for pending status, never repeat the write.",
     inputSchema: { commit: z.string().regex(/^[a-f0-9]{40}$/i).describe("Full GitHub commit SHA returned by create_recipe, update_recipe or delete_recipe") },
-  }, async ({ commit }) => toolText(await getPublicationStatus(env, commit)));
+    outputSchema: publicationSchema,
+  }, async ({ commit }) => toolResult(await getPublicationStatus(env, commit)));
 
-  server.registerTool("get_recipe_skill", {
+  registerTool(server, "get_recipe_skill", {
     description: "Read the current recipe-ingestion skill instructions maintained with the recipe repository.",
     inputSchema: {},
-  }, async () => toolText(await getRecipeSkill(env)));
+    outputSchema: z.object({ markdown: z.string().min(1) }),
+  }, async () => {
+    const markdown = await getRecipeSkill(env);
+    return toolResult({ markdown }, markdown);
+  });
 
-  server.registerTool("delete_recipe", {
+  registerTool(server, "delete_recipe", {
     description: "Delete an existing recipe Markdown file. This is destructive; identify the exact recipe before calling it. Check publication status after deletion.",
     inputSchema: {
       filename: z.string().describe("Existing recipe filename or slug"),
     },
-  }, async ({ filename }) => toolText(await deleteRecipe(env, filename)));
+    outputSchema: savedSchema,
+  }, async ({ filename }) => toolResult(await deleteRecipe(env, filename)));
 
-  server.registerTool("update_recipe", {
+  registerTool(server, "update_recipe", {
     description: "Replace the Markdown content of an existing recipe while keeping the same filename, and check deployment status.",
     inputSchema: {
       filename: z.string().describe("Existing recipe filename or slug"),
       content: z.string().describe("Complete replacement recipe in Markdown"),
     },
-  }, async ({ filename, content }) => toolText(await updateRecipe(env, filename, content)));
+    outputSchema: savedSchema,
+  }, async ({ filename, content }) => toolResult(await updateRecipe(env, filename, content)));
 
   return server;
 }
@@ -259,7 +327,7 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ ok: true, service: "Alltid God Mat pa Sateriet recipe API", mcp: "/mcp" });
+      return json({ ok: true, service: "Alltid God Mat pa Sateriet recipe API", mcp: "/mcp", version: VERSION });
     }
 
     if (request.method === "POST" && url.pathname === "/recipe") {
