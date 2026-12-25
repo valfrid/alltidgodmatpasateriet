@@ -9,7 +9,7 @@ source_url: "https://saltpeppar.se/perfekt-sous-vide-julskinka/"
 
 # Julskinka
 
-Saftig och mör julskinka tillagad sous vide och därefter klassiskt griljerad. På Säteriet föredrar vi 71 °C i minst 14 timmar – det ger enligt oss den rätta balansen mellan saftighet och den klassiska julskinkesmaken.
+Saftig och mör julskinka tillagad sous vide och därefter klassiskt griljerad. På Säteriet föredrar vi 70 °C i 12–14 timmar – det ger enligt oss den rätta balansen mellan saftighet och den klassiska julskinkesmaken.
 
 ## Julskinkan
 
@@ -24,7 +24,7 @@ Saftig och mör julskinka tillagad sous vide och därefter klassiskt griljerad. 
 2. Låt nätet sitta kvar under tillagningen så att skinkan håller ihop.
 3. Kryddor som lagerblad, kryddpeppar, vitpeppar, morot och lök kan läggas i påsen för mer klassisk julsmak.
 4. Tillaga sous vide. Originalreceptet anger 67–71 °C och cirka 4 timmar per kilo, med 12 timmar som exempel.
-5. På Säteriet använder vi **71 °C i minst 14 timmar**.
+5. På Säteriet använder vi **70 °C i 12–14 timmar**.
 
 ## Griljering
 
@@ -51,7 +51,7 @@ För cirka 1 kg färdigkokt julskinka:
 
 ## Säteriets anteckning
 
-Vi tycker att **71 °C i minst 14 timmar** ger den rätta balansen mellan saftighet och smak.
+Vi tycker att **70 °C i 12–14 timmar** ger den rätta balansen mellan saftighet och smak.
 
 Normalt fungerar skinkans originalplastning för sous vide. Är man osäker kan man plasta om den före tillagningen.
 
