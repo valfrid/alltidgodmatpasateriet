@@ -23,6 +23,7 @@ Chow mein med kyckling, kål och broccoli i storkoksversion, lagad på murikka �
 
 - 500 g nudlar
 - lite matolja, till nudlarna
+- rikligt med matolja, till stekning
 - 500 g vitkål eller spetskål, strimlad
 - 2 huvuden färsk broccoli, i små buketter
 - 3 stora morötter, strimlade
@@ -53,8 +54,8 @@ Chow mein med kyckling, kål och broccoli i storkoksversion, lagad på murikka �
 
 ### På murikkan
 
-1. Hetta upp murikkan över elden. Stek kycklingen först, så att den får fin yta och blir genomstekt. Lägg den åt sidan i en kastrull.
-2. Lägg alla grönsaker på murikkan, med den vita delen av salladslöken och den hackade vitlöken i mitten. Stek.
+1. Hetta upp murikkan med olja över elden. Stek kycklingen först, så att den får fin yta och blir genomstekt. Lägg den åt sidan i en kastrull.
+2. Lägg alla grönsaker på murikkan. **Viktigt:** lägg den vita delen av salladslöken och den hackade vitlöken i mitten, där oljan samlas, så att de steks i mycket olja.
 3. Lägg tillbaka kycklingen tillsammans med nudlarna. Tillsätt resten av såsen. Vänd runt tills allt är genomvarmt.
 4. Vänd ner böngroddarna och den gröna delen av salladslöken.
 5. Lyft murikkan av elden och servera direkt i skålar.
