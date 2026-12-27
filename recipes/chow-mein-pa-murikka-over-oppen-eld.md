@@ -1,5 +1,5 @@
 ---
-title: "Chow mein på murikka över öppen eld"
+title: "Chow Mein"
 category: "Huvudrätter"
 portions: 10
 source: "Efter Erik Videgårds Chow Mein, Köket.se (https://www.koket.se/chow-mein)"
@@ -8,7 +8,7 @@ tried_date: 2026-12-26
 occasion: "Annandag jul"
 ---
 
-# Chow mein på murikka över öppen eld
+# Chow Mein
 
 Chow mein med kyckling, spetskål och broccoli i storkoksversion, lagad på murikka över öppen eld.
 
