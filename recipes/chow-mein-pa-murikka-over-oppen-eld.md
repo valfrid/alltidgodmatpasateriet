@@ -10,36 +10,35 @@ occasion: "Annandag jul"
 
 # Chow Mein
 
-Chow mein med kyckling, spetskål och broccoli i storkoksversion, lagad på murikka över öppen eld.
+Chow mein med kyckling, kål och broccoli i storkoksversion, lagad på murikka över öppen eld.
 
 ## Ingredienser
 
 ### Kyckling
 
-- 1680 g kycklingbröstfilé, strimlad
+- 1500 g kycklingbröstfilé, strimlad
 - 4 tsk bikarbonat
 
 ### Wok
 
 - 500 g nudlar
-- 1 huvud spetskål, strimlad
-- 1 huvud färsk broccoli, i små buketter
-- 2,5 morötter, strimlade
-- 7,5 salladslökar, i 5 cm bitar
+- lite matolja, till nudlarna
+- 500 g vitkål eller spetskål, strimlad
+- 2 huvuden färsk broccoli, i små buketter
+- 3 stora morötter, strimlade
+- 12 salladslökar, i 5 cm bitar
 - 5 klyftor vitlök, hackade
-- 125 g böngroddar
-- 3,75 msk rapsolja
-- 1,5 dl vatten
+- 1 burk böngroddar
 
 ### Sås
 
-- 5 tsk majsstärkelse
-- 3,75 msk ljus soja
-- 3,75 msk ostronsås
-- 3,75 msk risvin
-- 2,5 tsk strösocker
-- 1,25 tsk sesamolja
-- vitpeppar
+- 6 tsk majsstärkelse
+- 1 dl soja, t.ex. Kikkoman
+- 1 dl ostronsås
+- 1 dl risvinäger
+- 1 msk sesamolja
+- 2 msk strösocker
+- rikligt med vitpeppar
 
 ## Gör så här
 
@@ -50,13 +49,13 @@ Chow mein med kyckling, spetskål och broccoli i storkoksversion, lagad på muri
 3. Skölj kycklingen i ett durkslag och låt den rinna av.
 4. Rör ner 4 msk av såsen i kycklingen före transporten till eldplatsen.
 5. Skär grönsakerna. Förvärm broccolin i kokande vatten.
-6. Låt nudlarna ligga någon minut i varmt vatten och häll av dem.
+6. Låt nudlarna sjuda i 3 minuter. Kyl ner dem i kallt vatten och häll av. Blanda i lite matolja så att de inte klibbar.
 
 ### På murikkan
 
-1. Hetta upp murikkan med olja över elden. Stek kycklingen först, så att den får fin yta och blir genomstekt. Lägg den åt sidan i en kastrull.
+1. Hetta upp murikkan över elden. Stek kycklingen först, så att den får fin yta och blir genomstekt. Lägg den åt sidan i en kastrull.
 2. Lägg alla grönsaker på murikkan, med den vita delen av salladslöken och den hackade vitlöken i mitten. Stek.
-3. Lägg tillbaka kycklingen tillsammans med nudlarna. Tillsätt resten av såsen och vattnet. Vänd runt tills allt är genomvarmt.
+3. Lägg tillbaka kycklingen tillsammans med nudlarna. Tillsätt resten av såsen. Vänd runt tills allt är genomvarmt.
 4. Vänd ner böngroddarna och den gröna delen av salladslöken.
 5. Lyft murikkan av elden och servera direkt i skålar.
 
@@ -64,8 +63,6 @@ Chow mein med kyckling, spetskål och broccoli i storkoksversion, lagad på muri
 
 Lagad annandag jul 2026 av familjerna Valfridsson och Nerén, med besök av grannarna Inga-Lill och Ronny. Gabriel stod vid murikkan. En fantastiskt trevlig stund vid sjön, då mörkret la sig över Bosared och sjön Malen.
 
-- Originalreceptet skalades från 4 till 10 portioner på Köket.se. Kycklingen, bikarbonaten, spetskålen och broccolin är våra egna mängder.
-- Vi lagade till 8 personer. Det blev över och räcker till 10 med marginal.
-- Vitkålen i originalet ersattes med spetskål och broccoli.
+- Vi lagade till 8 personer med 1680 g kyckling, 1 huvud spetskål och 1 huvud broccoli. Det blev över och hade räckt till 10 med marginal.
+- Mängderna ovan är justerade efteråt, bland annat med mer sås, som kunde ha varit något mer den kvällen.
 - Kycklingen, broccolin och nudlarna förbereddes i köket före transporten till sjön.
-- Till nästa gång: gör något mer sås.
