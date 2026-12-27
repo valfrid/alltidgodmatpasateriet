@@ -56,7 +56,7 @@ Mängderna inom parentes är originalreceptets för 4 portioner, som riktmärke.
 
 ## Säteriets anteckning
 
-Lagad annandag jul 2026, med familj och två grannar på besök. En fantastiskt trevlig stund vid sjön, då mörkret la sig över Bosared och sjön Malen.
+Lagad annandag jul 2026 av familjerna Valfridsson och Nerén, med besök av grannarna Inga-Lill och Ronny. En fantastiskt trevlig stund vid sjön, då mörkret la sig över Bosared och sjön Malen.
 
 - Vi lagade till 8 personer. Det blev över och räcker till 10 med marginal.
 - Vitkålen i originalet ersattes med spetskål och broccoli.
