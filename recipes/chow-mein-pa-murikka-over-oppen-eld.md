@@ -17,7 +17,7 @@ Chow mein med kyckling, spetskål och broccoli i storkoksversion, lagad på muri
 ### Kyckling
 
 - 1680 g kycklingbröstfilé, strimlad
-- 1,25 tsk bikarbonat
+- 4 tsk bikarbonat
 
 ### Wok
 
@@ -46,10 +46,11 @@ Chow mein med kyckling, spetskål och broccoli i storkoksversion, lagad på muri
 ### Förbered i köket
 
 1. Rör ihop majsstärkelse och soja. Tillsätt resten av såsens ingredienser.
-2. Massera in bikarbonaten i den strimlade kycklingen. Låt stå i högst 30 minuter. Skölj och torka torrt.
-3. Massera in 2,5 msk av såsen i kycklingen och låt marinera i 10 minuter.
-4. Skär grönsakerna. Förvärm broccolin i kokande vatten.
-5. Låt nudlarna ligga någon minut i varmt vatten och häll av dem.
+2. Massera in bikarbonaten i den strimlade kycklingen. Låt stå i 30 minuter.
+3. Skölj kycklingen i ett durkslag och låt den rinna av.
+4. Rör ner 4 msk av såsen i kycklingen före transporten till eldplatsen.
+5. Skär grönsakerna. Förvärm broccolin i kokande vatten.
+6. Låt nudlarna ligga någon minut i varmt vatten och häll av dem.
 
 ### På murikkan
 
@@ -63,8 +64,8 @@ Chow mein med kyckling, spetskål och broccoli i storkoksversion, lagad på muri
 
 Lagad annandag jul 2026 av familjerna Valfridsson och Nerén, med besök av grannarna Inga-Lill och Ronny. Gabriel stod vid murikkan. En fantastiskt trevlig stund vid sjön, då mörkret la sig över Bosared och sjön Malen.
 
-- Originalreceptet skalades från 4 till 10 portioner på Köket.se. Kycklingen, spetskålen och broccolin är våra egna mängder.
+- Originalreceptet skalades från 4 till 10 portioner på Köket.se. Kycklingen, bikarbonaten, spetskålen och broccolin är våra egna mängder.
 - Vi lagade till 8 personer. Det blev över och räcker till 10 med marginal.
 - Vitkålen i originalet ersattes med spetskål och broccoli.
-- Broccolin och nudlarna förbereddes i varmt vatten före transporten till sjön.
+- Kycklingen, broccolin och nudlarna förbereddes i köket före transporten till sjön.
 - Till nästa gång: gör något mer sås.
